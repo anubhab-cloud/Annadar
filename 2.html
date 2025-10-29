@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surplus Connect</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7faff;
+        }
+        /* Custom styles for active tabs */
+        .tab-btn.active {
+            border-color: #3b82f6; /* blue-500 */
+            color: #3b82f6;
+            background-color: #eff6ff; /* blue-50 */
+        }
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-6xl mx-auto p-4">
+
+        <!-- ===== Login Screen ===== -->
+        <div id="login-screen" class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-lg text-center">
+            <i class="fa-solid fa-hands-holding-heart text-5xl text-blue-600 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome to Surplus Connect</h1>
+            <p class="text-gray-600 mb-8">Connecting surplus food with those in need.</p>
+            <div class="space-y-4">
+                <button id="login-pg" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300 transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-store mr-2"></i> Log in as PG Owner
+                </button>
+                <button id="login-ngo" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg font-semibold shadow-md hover:bg-green-700 transition-all duration-300 transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-users mr-2"></i> Log in as NGO
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mt-6">This is a demo. No real login is required.</p>
+        </div>
+
+        <!-- ===== Main Application ===== -->
+        <div id="main-app" class="hidden w-full">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-6 p-4 bg-white rounded-xl shadow-md">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-hands-holding-heart text-3xl text-blue-600"></i>
+                    <span class="text-2xl font-bold text-gray-800">Surplus Connect</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="font-semibold text-gray-700" id="user-name"></div>
+                        <div class="text-sm text-blue-600 font-medium" id="user-role"></div>
+                    </div>
+                    <button id="logout-btn" class="text-gray-500 hover:text-red-600 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket text-2xl"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ===== PG Owner View ===== -->
+            <div id="pg-view" class="hidden w-full">
+                <!-- Tabs -->
+                <div class="mb-4 border-b border-gray-200">
+                    <nav class="flex -mb-px space-x-6" aria-label="Tabs">
+                        <button class="tab-btn active py-4 px-1 font-medium text-lg" data-tab="add-surplus">
+                            <i class="fa-solid fa-plus mr-2"></i>Add Surplus
+                        </button>
+                        <button class="tab-btn py-4 px-1 font-medium text-lg text-gray-500 hover:text-gray-700" data-tab="pg-listings">
+                            <i class="fa-solid fa-list-check mr-2"></i>My Listings
+                        </button>
+                    </nav>
+                </div>
+                
+                <!-- Tab Content: Add Surplus -->
+                <div id="add-surplus-tab" class="bg-white p-8 rounded-xl shadow-lg">
+                    <form id="add-food-form" class="space-y-6">
+                        <h2 class="text-2xl font-semibold text-gray-800">List Your Surplus Items</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Food Name -->
+                            <div>
+                                <label for="food-name" class="block text-sm font-medium text-gray-700 mb-1">Food Name / Description</label>
+                                <input type="text" id="food-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Cooked Rice & Dal" required>
+                            </div>
+                            <!-- Quantity -->
+                            <div>
+                                <label for="food-quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity (Feeds how many?)</label>
+                                <input type="text" id="food-quantity" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Feeds 10-15 people" required>
+                            </div>
+                            <!-- Pickup Time -->
+                            <div>
+                                <label for="pickup-time" class="block text-sm font-medium text-gray-700 mb-1">Best Before / Pickup By</label>
+                                <input type="text" id="pickup-time" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Must be picked up by 10 PM" required>
+                            </div>
+                            <!-- Location -->
+                            <div>
+                                <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Pickup Location</label>
+                                <input type="text" id="location" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., PG Address, Koramangala" required>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <button type="submit" class="bg-blue-600 text-white py-3 px-8 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300 transform hover:-translate-y-0.5">
+                                <i class="fa-solid fa-paper-plane mr-2"></i>Submit Listing
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Tab Content: My Listings -->
+                <div id="pg-listings-tab" class="hidden">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">My Active Listings</h2>
+                    <div id="pg-listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- PG Listings will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== NGO View ===== -->
+            <div id="ngo-view" class="hidden w-full">
+                <!-- Tabs -->
+                <div class="mb-4 border-b border-gray-200">
+                    <nav class="flex -mb-px space-x-6" aria-label="Tabs">
+                        <button class="tab-btn active py-4 px-1 font-medium text-lg" data-tab="ngo-listings">
+                            <i class="fa-solid fa-utensils mr-2"></i>Available Food
+                        </button>
+                        <button class="tab-btn py-4 px-1 font-medium text-lg text-gray-500 hover:text-gray-700" data-tab="ngo-pickups">
+                            <i class="fa-solid fa-truck-pickup mr-2"></i>My Pickups
+                        </button>
+                    </nav>
+                </div>
+                
+                <!-- Tab Content: Available Food -->
+                <div id="ngo-listings-tab">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Available Food Near You</h2>
+                    <div id="ngo-listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- NGO Listings will be dynamically inserted here -->
+                    </div>
+                </div>
+                
+                <!-- Tab Content: My Pickups -->
+                <div id="ngo-pickups-tab" class="hidden">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">My Claimed Pickups</h2>
+                    <div id="ngo-pickups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- NGO Pickups will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Custom Alert Modal ===== -->
+        <div id="alert-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-xl shadow-2xl p-8 max-w-sm w-full text-center transform transition-all scale-95 opacity-0">
+                <div id="alert-icon" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <!-- Icon will be set by JS -->
+                </div>
+                <h3 id="alert-title" class="text-2xl font-semibold text-gray-800 mb-2"></h3>
+                <p id="alert-message" class="text-gray-600 mb-6"></p>
+                <button id="alert-close-btn" class="w-full py-2 px-4 rounded-lg font-semibold text-white transition-colors duration-200">
+                    Close
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DUMMY DATA ---
+            // In a real app, these would come from user profiles
+            const DUMMY_USERS = {
+                pg: { id: 'pg123', name: 'Paradise PG', role: 'PG Owner' },
+                ngo: { id: 'ngo456', name: 'Helping Hands Foundation', role: 'NGO' }
+            };
+
+            // --- STATE MANAGEMENT ---
+            let currentUser = null;
+            let listings = [];
+
+            // --- LOCAL STORAGE ---
+            function loadFromStorage() {
+                const storedUser = localStorage.getItem('surplusUser');
+                const storedListings = localStorage.getItem('surplusListings');
+                
+                if (storedUser) {
+                    currentUser = JSON.parse(storedUser);
+                }
+                if (storedListings) {
+                    listings = JSON.parse(storedListings);
+                } else {
+                    // Add initial data if storage is empty
+                    listings = [
+                        { id: 'l1', pgId: 'pg999', pgName: 'Shanti Niwas PG', foodName: 'Vegetable Biryani', quantity: 'Feeds 20-25', pickupTime: 'By 9:00 PM', location: 'BTM Layout, Bangalore', status: 'Available', claimedByNgoId: null, claimedByNgoName: null },
+                        { id: 'l2', pgId: 'pg123', pgName: 'Paradise PG', foodName: 'Roti and Paneer Curry', quantity: 'Feeds 8-10', pickupTime: 'By 10:00 PM', location: 'Koramangala 5th Block', status: 'Available', claimedByNgoId: null, claimedByNgoName: null }
+                    ];
+                    saveToStorage();
+                }
+            }
+
+            function saveToStorage() {
+                localStorage.setItem('surplusUser', JSON.stringify(currentUser));
+                localStorage.setItem('surplusListings', JSON.stringify(listings));
+            }
+
+            // --- DOM ELEMENTS ---
+            const loginScreen = document.getElementById('login-screen');
+            const mainApp = document.getElementById('main-app');
+            const pgView = document.getElementById('pg-view');
+            const ngoView = document.getElementById('ngo-view');
+            
+            const userNameEl = document.getElementById('user-name');
+            const userRoleEl = document.getElementById('user-role');
+            
+            const addFoodForm = document.getElementById('add-food-form');
+
+            // Grids
+            const pgListingsGrid = document.getElementById('pg-listings-grid');
+            const ngoListingsGrid = document.getElementById('ngo-listings-grid');
+            const ngoPickupsGrid = document.getElementById('ngo-pickups-grid');
+
+            // Alert Modal
+            const alertModal = document.getElementById('alert-modal');
+            const alertBox = alertModal.querySelector('div');
+            const alertIcon = document.getElementById('alert-icon');
+            const alertTitle = document.getElementById('alert-title');
+            const alertMessage = document.getElementById('alert-message');
+            const alertCloseBtn = document.getElementById('alert-close-btn');
+
+            // --- CORE FUNCTIONS ---
+
+            function init() {
+                loadFromStorage();
+                if (currentUser) {
+                    showView('app');
+                } else {
+                    showView('login');
+                }
+                attachEventListeners();
+            }
+            
+            function login(role) {
+                currentUser = DUMMY_USERS[role];
+                saveToStorage();
+                showView('app');
+            }
+            
+            function logout() {
+                currentUser = null;
+                saveToStorage();
+                showView('login');
+            }
+
+            // Controls which main screen is visible
+            function showView(viewName) {
+                loginScreen.classList.add('hidden');
+                mainApp.classList.add('hidden');
+
+                if (viewName === 'login') {
+                    loginScreen.classList.remove('hidden');
+                } else if (viewName === 'app') {
+                    mainApp.classList.remove('hidden');
+                    userNameEl.textContent = currentUser.name;
+                    userRoleEl.textContent = currentUser.role;
+                    
+                    if (currentUser.role === 'PG Owner') {
+                        pgView.classList.remove('hidden');
+                        ngoView.classList.add('hidden');
+                        renderPGView();
+                        // Set default tab for PG
+                        handleTabSwitch(pgView, 'add-surplus');
+                    } else {
+                        pgView.classList.add('hidden');
+                        ngoView.classList.remove('hidden');
+                        renderNGOView();
+                        // Set default tab for NGO
+                        handleTabSwitch(ngoView, 'ngo-listings');
+                    }
+                }
+            }
+
+            // Handles tab switching within a view
+            function handleTabSwitch(view, tabName) {
+                const tabs = view.querySelectorAll('.tab-btn');
+                const tabContents = view.querySelectorAll('[id$="-tab"]'); // Selects divs ending with -tab
+                
+                tabs.forEach(tab => {
+                    if (tab.dataset.tab === tabName) {
+                        tab.classList.add('active', 'text-blue-600');
+                        tab.classList.remove('text-gray-500', 'hover:text-gray-700');
+                    } else {
+                        tab.classList.remove('active', 'text-blue-600');
+                        tab.classList.add('text-gray-500', 'hover:text-gray-700');
+                    }
+                });
+
+                tabContents.forEach(content => {
+                    if (content.id === `${tabName}-tab`) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            }
+
+            // --- RENDERING FUNCTIONS ---
+            
+            function renderPGView() {
+                // Render "My Listings"
+                pgListingsGrid.innerHTML = '';
+                const myListings = listings.filter(l => l.pgId === currentUser.id);
+
+                if (myListings.length === 0) {
+                    pgListingsGrid.innerHTML = `<p class="text-gray-600 col-span-full">You have not listed any surplus items yet.</p>`;
+                    return;
+                }
+
+                myListings.forEach(item => {
+                    let statusColor, statusText;
+                    if (item.status === 'Available') {
+                        statusColor = 'bg-green-100 text-green-800';
+                        statusText = '<i class="fa-solid fa-check-circle mr-2"></i>Available';
+                    } else {
+                        statusColor = 'bg-yellow-100 text-yellow-800';
+                        statusText = `<i class="fa-solid fa-truck-pickup mr-2"></i>Claimed by ${item.claimedByNgoName}`;
+                    }
+
+                    const card = `
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-xl font-semibold text-gray-800">${item.foodName}</h3>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full ${statusColor}">${statusText}</span>
+                            </div>
+                            <p class="text-gray-600 mb-4"><strong>Quantity:</strong> ${item.quantity}</p>
+                            <div class="space-y-2 text-sm text-gray-700">
+                                <p><i class="fa-solid fa-clock w-5 text-center mr-1 text-blue-500"></i> ${item.pickupTime}</p>
+                                <p><i class="fa-solid fa-location-dot w-5 text-center mr-1 text-blue-500"></i> ${item.location}</p>
+                            </div>
+                        </div>
+                    `;
+                    pgListingsGrid.innerHTML += card;
+                });
+            }
+            
+            function renderNGOView() {
+                // Render "Available Food"
+                ngoListingsGrid.innerHTML = '';
+                const availableListings = listings.filter(l => l.status === 'Available');
+
+                if (availableListings.length === 0) {
+                    ngoListingsGrid.innerHTML = `<p class="text-gray-600 col-span-full">There are no available surplus items right now. Check back soon!</p>`;
+                } else {
+                    availableListings.forEach(item => {
+                        const card = `
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-gray-800">${item.foodName}</h3>
+                                    <p class="text-sm font-medium text-gray-500 mb-3">from ${item.pgName}</p>
+                                    <p class="text-gray-700 mb-4"><strong>Quantity:</strong> ${item.quantity}</p>
+                                    <div class="space-y-2 text-sm text-gray-700 mb-6">
+                                        <p><i class="fa-solid fa-clock w-5 text-center mr-1 text-blue-500"></i> ${item.pickupTime}</p>
+                                        <p><i class="fa-solid fa-location-dot w-5 text-center mr-1 text-blue-500"></i> ${item.location}</p>
+                                    </div>
+                                </div>
+                                <button data-id="${item.id}" class="claim-btn w-full bg-green-600 text-white py-3 px-6 rounded-lg font-semibold shadow-md hover:bg-green-700 transition-all duration-300 transform hover:-translate-y-0.5">
+                                    <i class="fa-solid fa-check mr-2"></i>Claim This Food
+                                </button>
+                            </div>
+                        `;
+                        ngoListingsGrid.innerHTML += card;
+                    });
+                }
+                
+                // Render "My Pickups"
+                ngoPickupsGrid.innerHTML = '';
+                const myPickups = listings.filter(l => l.claimedByNgoId === currentUser.id);
+                
+                if (myPickups.length === 0) {
+                    ngoPickupsGrid.innerHTML = `<p class="text-gray-600 col-span-full">You have not claimed any items yet.</p>`;
+                } else {
+                    myPickups.forEach(item => {
+                        const card = `
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-blue-200">
+                                <h3 class="text-xl font-semibold text-gray-800">${item.foodName}</h3>
+                                <p class="text-sm font-medium text-gray-500 mb-3">from ${item.pgName}</p>
+                                <p class="text-gray-700 mb-4"><strong>Quantity:</strong> ${item.quantity}</p>
+                                <div class="space-y-2 text-sm text-gray-700">
+                                    <p class="font-semibold text-blue-700"><i class="fa-solid fa-truck-pickup w-5 text-center mr-1"></i> Pickup Confirmed</p>
+                                    <p><i class="fa-solid fa-clock w-5 text-center mr-1 text-blue-500"></i> ${item.pickupTime}</p>
+                                    <p><i class="fa-solid fa-location-dot w-5 text-center mr-1 text-blue-500"></i> ${item.location}</p>
+                                </div>
+                            </div>
+                        `;
+                        ngoPickupsGrid.innerHTML += card;
+                    });
+                }
+            }
+
+            // --- EVENT HANDLERS ---
+
+            function handleAddFoodSubmit(e) {
+                e.preventDefault();
+                
+                const newListing = {
+                    id: 'l' + (listings.length + 1) + Date.now(),
+                    pgId: currentUser.id,
+                    pgName: currentUser.name,
+                    foodName: document.getElementById('food-name').value,
+                    quantity: document.getElementById('food-quantity').value,
+                    pickupTime: document.getElementById('pickup-time').value,
+                    location: document.getElementById('location').value,
+                    status: 'Available',
+                    claimedByNgoId: null,
+                    claimedByNgoName: null
+                };
+                
+                listings.push(newListing);
+                saveToStorage();
+                
+                // Show success, clear form, and switch tab
+                showAppAlert('success', 'Listing Added!', 'Your surplus food is now visible to NGOs.');
+                addFoodForm.reset();
+                handleTabSwitch(pgView, 'pg-listings');
+                renderPGView(); // Re-render the PG view to show new listing
+            }
+
+            function handleClaimClick(e) {
+                if (!e.target.classList.contains('claim-btn')) return;
+                
+                const listingId = e.target.dataset.id;
+                const item = listings.find(l => l.id === listingId);
+                
+                if (item) {
+                    item.status = 'Claimed';
+                    item.claimedByNgoId = currentUser.id;
+                    item.claimedByNgoName = currentUser.name;
+                    saveToStorage();
+                    
+                    // Show success and re-render the entire NGO view
+                    showAppAlert('success', 'Food Claimed!', `Please pick up from ${item.pgName} by ${item.pickupTime}.`);
+                    renderNGOView();
+                    handleTabSwitch(ngoView, 'ngo-pickups'); // Switch to My Pickups
+                }
+            }
+
+            // --- ALERT MODAL ---
+            function showAppAlert(type, title, message) {
+                alertTitle.textContent = title;
+                alertMessage.textContent = message;
+
+                if (type === 'success') {
+                    alertIcon.innerHTML = `<i class="fa-solid fa-check text-4xl text-green-500"></i>`;
+                    alertIcon.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-green-100";
+                    alertCloseBtn.className = "w-full py-2 px-4 rounded-lg font-semibold text-white bg-green-600 hover:bg-green-700";
+                } else {
+                    alertIcon.innerHTML = `<i class="fa-solid fa-exclamation-triangle text-4xl text-red-500"></i>`;
+                    alertIcon.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-100";
+                    alertCloseBtn.className = "w-full py-2 px-4 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-700";
+                }
+                
+                alertModal.classList.remove('hidden');
+                // Trigger transition
+                setTimeout(() => {
+                    alertBox.classList.add('scale-100', 'opacity-100');
+                    alertBox.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            }
+
+            function closeAppAlert() {
+                alertBox.classList.add('scale-95', 'opacity-0');
+                alertBox.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => {
+                    alertModal.classList.add('hidden');
+                }, 200);
+            }
+
+            // --- EVENT LISTENERS ---
+            function attachEventListeners() {
+                document.getElementById('login-pg').addEventListener('click', () => login('pg'));
+                document.getElementById('login-ngo').addEventListener('click', () => login('ngo'));
+                document.getElementById('logout-btn').addEventListener('click', logout);
+                
+                addFoodForm.addEventListener('submit', handleAddFoodSubmit);
+                
+                // Tab navigation
+                pgView.querySelector('nav').addEventListener('click', (e) => {
+                    if (e.target.closest('.tab-btn')) {
+                        handleTabSwitch(pgView, e.target.closest('.tab-btn').dataset.tab);
+                    }
+                });
+                
+                ngoView.querySelector('nav').addEventListener('click', (e) => {
+                    if (e.target.closest('.tab-btn')) {
+                        handleTabSwitch(ngoView, e.target.closest('.tab-btn').dataset.tab);
+                    }
+                });
+
+                // Event delegation for claim buttons
+                ngoListingsGrid.addEventListener('click', handleClaimClick);
+                
+                // Alert modal close
+                alertCloseBtn.addEventListener('click', closeAppAlert);
+                alertModal.addEventListener('click', (e) => {
+                    if (e.target === alertModal) {
+                        closeAppAlert();
+                    }
+                });
+            }
+
+            // --- START THE APP ---
+            init();
+        });
+    </script>
+</body>
+</html>
